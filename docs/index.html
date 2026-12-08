@@ -6,13 +6,13 @@
     <title>Builder CLI — Premium Documentation</title>
     
     <!-- PrismJS Theme (Dark Theme default for code blocks) -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" integrity="sha512-vswe+cgvic/XBoF1OcM/TeJ2FW0OofqAVdCZiEYkd6dwGXthvkSFWOoGGJgS2CW70VK5dQM5Oh+7ne47s74VTg==" crossorigin="anonymous" referrerpolicy="no-referrer">
     
     <!-- Custom Tailored Theme Styles -->
     <link rel="stylesheet" href="style.css">
     
     <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://unpkg.com/lucide@1.88.0/dist/umd/lucide.min.js" integrity="sha384-o6FXhuZPtHyHq8dTDlMKcfaSO4T+4d3NeX02xDZNTUExIiFJyVhcp0IPJDY7WpIz" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 </head>
 <body class="dark-theme">
 
@@ -160,11 +160,11 @@
      ========================================== -->
      
 <!-- Marked.js Parser -->
-<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked@15.0.12/marked.min.js" integrity="sha384-948ahk4ZmxYVYOc+rxN1H2gM1EJ2Duhp7uHtZ4WSLkV4Vtx5MUqnV+l7u9B+jFv+" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
 <!-- PrismJS Core and Syntax Highlighter -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-core.min.js" integrity="sha512-9khQRAUBYEJDCDVP2yw3LRUQvjJ0Pjx0EShmaQjcHa6AXiOv6qHQu9lCAIR8O+/D8FtaCoJ2c0Tf9Xo7hYH01Q==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/plugins/autoloader/prism-autoloader.min.js" integrity="sha512-SkmBfuA2hqjzEVpmnMt/LINrjop3GKWqsuLSSB3e7iBmYK7JuWw4ldmmxwD9mdm2IRTTi0OxSAfEGvgEi0i2Kw==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
 
 <script>
     // --- 🚨 DOCUMENTATION METADATA INDEX FOR ROUTER & SECTIONS ---
@@ -437,6 +437,9 @@
         }
     }
 
+    const escapeHtml = (text) => text.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+    const escapeRegExp = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
     const searchBox = document.getElementById("search-box");
     const resultsContainer = document.getElementById("search-results-container");
     const resultsList = document.getElementById("search-results-list");
@@ -458,7 +461,7 @@
         if (matches.length === 0) {
             resultsList.innerHTML = `
                 <li style="padding: 16px; color: var(--text-muted); font-size: 0.85rem; text-align: center;">
-                    No results found for "${e.target.value}"
+                    No results found for "${escapeHtml(e.target.value)}"
                 </li>`;
             resultsContainer.style.display = "block";
             return;
@@ -475,9 +478,13 @@
             }
             
             // Highlight matching tokens
-            const regex = new RegExp(`(${query})`, "gi");
-            const hlSnippet = snippet.replace(regex, '<span class="search-highlight">$1</span>');
-            const hlHeading = item.heading.replace(regex, '<span class="search-highlight">$1</span>');
+            // The split keeps the matches at odd positions; every part is escaped before it is shown.
+            const regex = new RegExp(`(${escapeRegExp(query)})`, "gi");
+            const highlight = (text) => text.split(regex)
+                .map((part, i) => (i % 2 ? `<span class="search-highlight">${escapeHtml(part)}</span>` : escapeHtml(part)))
+                .join("");
+            const hlSnippet = highlight(snippet);
+            const hlHeading = highlight(item.heading);
 
             return `
             <li class="search-result-item">
